@@ -285,27 +285,31 @@ class TemperatureMeterApp:
             # Убираем терминатор 0xFF
             data_bytes = response_bytes[:-1] if response_bytes and response_bytes[-1] == 0xFF else response_bytes
             # Определяем, какие байты использовать в зависимости от типа измерения
+            print(data_bytes)
             measurement_type = self.measurement_type.get()
             if len(data_bytes) >= 9: # Проверяем минимальную длину
                 # Выбор байтов в зависимости от типа измерения
-                if measurement_type == "surface":
-                    # Для поверхности используем байты 2-3 (индексы 2,3)
-                    temp_raw_value = int.from_bytes(data_bytes[3:5], byteorder='little')
-                elif measurement_type == "body":
-                    # Для тела используем байты 4-5 (индексы 4,5)
-                    temp_raw_value = int.from_bytes(data_bytes[5:7], byteorder='little')
-                elif measurement_type == "room":
-                    # Для комнаты используем байты 6-7 (индексы 6,7)
-                    temp_raw_value = int.from_bytes(data_bytes[7:9], byteorder='little')
-                else:
-                    print('error')
-                    return # Выход из функции в случае ошибки
+                # if measurement_type == "surface":
+                #     # Для поверхности используем байты 2-3 (индексы 2,3)
+                #     temp_raw_value = int.from_bytes(data_bytes[3:5], byteorder='little')
+                # elif measurement_type == "body":
+                #     # Для тела используем байты 4-5 (индексы 4,5)
+                #     temp_raw_value = int.from_bytes(data_bytes[5:7], byteorder='little')
+                # elif measurement_type == "room":
+                #     # Для комнаты используем байты 6-7 (индексы 6,7)
+                #     temp_raw_value = int.from_bytes(data_bytes[7:9], byteorder='little')
+                # else:
+                #     print('error')
+                #     return # Выход из функции в случае ошибки
+                temp_raw_value = int.from_bytes(data_bytes[3:5], byteorder='little')
+                temp_raw_value2 = int.from_bytes(data_bytes[5:7], byteorder='little')
 
                 # Преобразуем в температуру (пример - адаптируйте под ваше устройство)
                 temp_raw = temp_raw_value / 10.0  # Например, деление на 10 для получения градусов
                 # Получаем коэффициент коррекции
-                correction_coef = self.get_correction_coefficient(temp_raw)
-                temp_corrected = temp_raw + correction_coef
+                # correction_coef = self.get_correction_coefficient(temp_raw)
+                # temp_corrected = temp_raw + correction_coef
+                temp_corrected = temp_raw_value2 / 10.0
 
                 # --- Расчет погрешности ---
                 error_message = ""
@@ -505,7 +509,7 @@ class TemperatureMeterApp:
                 with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
                     writer = csv.writer(csvfile)
                     # Заголовки (добавляем столбец для погрешности)
-                    writer.writerow(['Время', 'Температура (без коррекции)', 'Температура (с коррекцией)', 'Тип измерения', 'Эталон (°C)', 'Погрешность (°C)'])
+                    writer.writerow(['Время', 'Температура (без коррекции)', 'Температура (тела)', 'Тип измерения', 'Эталон (°C)', 'Погрешность (°C)'])
                     # Данные
                     for record in self.temperature_data:
                         # Подготавливаем значения для погрешности и эталона
